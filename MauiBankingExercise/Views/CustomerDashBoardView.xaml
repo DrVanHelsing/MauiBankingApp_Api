@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:MauiBankingExercise.Converters"
+             xmlns:viewModels="clr-namespace:MauiBankingExercise.ViewModels"
+             xmlns:models="clr-namespace:MauiBankingExercise.Models"
+             x:Class="MauiBankingExercise.Views.CustomerDashBoardView"
+             x:DataType="viewModels:CustomerDashBoardViewModel"
+             x:Name="PageRoot"
+             Title="Customer Dashboard">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:NotNullConverter x:Key="NotNullConverter" />
+            <converters:EqualToZeroConverter x:Key="EqualToZeroConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16">
+                <!-- Header Section - Bound to ViewModel -->
+                <VerticalStackLayout Padding="20" BackgroundColor="#6B8E23" Spacing="8">
+                    <Label Text="Customer Dashboard" 
+                           FontSize="24" 
+                           FontAttributes="Bold" 
+                           TextColor="White"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding Customer.FirstName, StringFormat='Welcome, {0}'}" 
+                           FontSize="16" 
+                           TextColor="White"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- Customer Info Section - Bound to ViewModel -->
+                <VerticalStackLayout IsVisible="{Binding Customer, Converter={StaticResource NotNullConverter}}" Spacing="8">
+                    <Label Text="Customer Information" FontSize="18" FontAttributes="Bold" TextColor="#556B2F" />
+                    <Label Text="{Binding Customer.Email, StringFormat='Email: {0}'}" FontSize="14" />
+                    <Label Text="{Binding Customer.PhoneNumber, StringFormat='Phone: {0}'}" FontSize="14" />
+                </VerticalStackLayout>
+
+                <!-- Accounts List Section - Bound to ViewModel -->
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Accounts" FontSize="18" FontAttributes="Bold" TextColor="#556B2F" />
+                    
+                    <CollectionView ItemsSource="{Binding Accounts}" SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:Account">
+                                <Grid Padding="16" BackgroundColor="White" RowSpacing="8">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnAccountTapped"
+                                                              Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ViewTransactionsCommand}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Grid.GestureRecognizers>
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Account Info - Bound to Account Model -->
+                                    <Label Grid.Row="0" Grid.Column="0"
+                                           Text="{Binding AccountNumber, StringFormat='Account: {0}'}" 
+                                           FontSize="16" 
+                                           FontAttributes="Bold" 
+                                           TextColor="#556B2F" />
+                                    
+                                    <Label Grid.Row="1" Grid.Column="0"
+                                           Text="{Binding AccountBalance, StringFormat='Balance: {0:C}'}" 
+                                           FontSize="14" 
+                                           TextColor="#808080" />
+
+                                    <Label Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" 
+                                           Text="›" 
+                                           FontSize="18" 
+                                           TextColor="#9ACD32"
+                                           VerticalTextAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <!-- No Accounts Message - Bound to ViewModel -->
+                <VerticalStackLayout Padding="20" IsVisible="{Binding Accounts.Count, Converter={StaticResource EqualToZeroConverter}}">
+                    <Label Text="No accounts found" 
+                           FontSize="16" 
+                           TextColor="#808080"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Loading Indicator - Bound to ViewModel -->
+        <Grid IsVisible="{Binding IsLoading}" BackgroundColor="#80000000">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8">
+                <ActivityIndicator IsRunning="{Binding IsLoading}" Color="#6B8E23" />
+                <Label Text="Loading..." TextColor="#6B8E23" FontSize="14" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

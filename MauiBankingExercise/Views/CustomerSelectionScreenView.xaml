@@ -1,0 +1,65 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:MauiBankingExercise.Converters"
+             x:Class="MauiBankingExercise.Views.CustomerSelectionScreenView"
+             xmlns:viewModels="clr-namespace:MauiBankingExercise.ViewModels"
+             xmlns:models="clr-namespace:MauiBankingExercise.Models"
+             x:DataType="viewModels:CustomerSelectionScreenViewModel"
+             x:Name="PageRoot"
+             Title="Select a Customer">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:NotNullConverter x:Key="NotNullConverter" />
+            <converters:EqualToZeroConverter x:Key="EqualToZeroConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="25">
+            <Label Text="Select a Customer" FontSize="24" FontAttributes="Bold" />
+
+            <Label Text="{Binding ErrorMessage}" 
+                   FontSize="14" 
+                   TextColor="Red" 
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource NotNullConverter}}"
+                   HorizontalTextAlignment="Center" />
+
+            <CollectionView ItemsSource="{Binding Customers}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Customer">
+                        <Grid Padding="12" BackgroundColor="White" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="{Binding FirstName}" FontSize="16" FontAttributes="Bold" />
+                                <Label Text="{Binding Email}" FontSize="12" TextColor="#666" />
+                            </VerticalStackLayout>
+
+                            <!-- Use ancestor ContentPage to access ViewModel command -->
+                            <Button Grid.Column="1"
+                                    Text="Open"
+                                    Clicked="OnOpenClicked"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCustomerCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <VerticalStackLayout IsVisible="{Binding IsLoading}" HorizontalOptions="Center">
+                <ActivityIndicator IsRunning="{Binding IsLoading}" Color="#6B8E23" />
+                <Label Text="Loading customers..." FontSize="14" TextColor="#6B8E23" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout IsVisible="{Binding Customers.Count, Converter={StaticResource EqualToZeroConverter}}"
+                         Padding="20"
+                         HorizontalOptions="Center">
+                <Label Text="No customers available" FontSize="16" TextColor="#808080" HorizontalTextAlignment="Center" />
+                <Button Text="Retry" Command="{Binding LoadCustomersCommand}" BackgroundColor="#6B8E23" TextColor="White" Margin="0,10,0,0" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
